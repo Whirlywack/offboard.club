@@ -4,11 +4,6 @@
 
 import { awards, type Award, type Colour, type Game } from "./matchday";
 
-// An Award's name, value and winner are public, like the rest of a Recap. Its Game, replayed on Lichess's board, shows
-// both players' Lichess usernames, which the site shows to Members only, so only signed-in Members are shown it: the
-// Organiser's decision of 2026-11-25 (docs/adr/0002). Making the Games public would be this one line.
-export const AWARD_GAMES_ARE_PUBLIC = false;
-
 // A decisive Game of the Matchday as stored. A side is null once that player has left the Club (#15).
 export type StoredGame = {
   lichessGameId: string;

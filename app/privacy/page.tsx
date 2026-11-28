@@ -90,7 +90,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Anyone:</strong> your name and Company, with your place, points, Season score, Matchdays played and
-            Awards, on Leaderboards, in Recaps and as Season champion.
+            Awards, on Leaderboards, in Recaps and as Season champion. An Award&apos;s Game opens on Lichess&apos;s board,
+            which shows both players&apos; Lichess usernames.
           </li>
           <li>
             <strong>Signed-in Members:</strong> also your photo, Profile, Lichess username, blitz rating and Games, with

@@ -40,7 +40,7 @@ async function page() {
     await as("member", you),
     await as(null, you),
     await as("member", () => NextMatchday({ searchParams: Promise.resolve({}) })),
-    renderToStaticMarkup(createElement(Awards, { awards: [award], showGames: true })),
+    renderToStaticMarkup(createElement(Awards, { awards: [award] })),
   ].join("");
   vi.useRealTimers();
   vi.unstubAllEnvs();

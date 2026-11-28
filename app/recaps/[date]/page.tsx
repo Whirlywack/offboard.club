@@ -13,7 +13,6 @@ import { Awards } from "../awards";
 import { longDate } from "../dates";
 import styles from "../recaps.module.css";
 import { viewerIsMember } from "@/lib/auth";
-import { AWARD_GAMES_ARE_PUBLIC } from "@/lib/awards";
 import { seasonOfMatchday } from "@/lib/leaderboards";
 import { lichessSwissUrl } from "@/lib/lichess";
 import { getRecap } from "@/lib/recaps";
@@ -35,9 +34,9 @@ export async function generateMetadata({ params }: PageProps<"/recaps/[date]">):
 }
 
 // The Recap of the Matchday of a Vilnius day, at /recaps/YYYY-MM-DD. Public, like every Leaderboard: names and
-// Companies only, then the Awards. Each name links to the Member's Profile, which only Members can open, and only
-// Members see the link to the tournament on Lichess and each Award's Game (lib/awards.ts, AWARD_GAMES_ARE_PUBLIC). An
-// address that cannot be a Matchday's date never gets here: proxy.ts answers it with a 404.
+// Companies only, then the Awards, whose Games anyone can replay (docs/adr/0002). Each name links to the Member's
+// Profile, which only Members can open, and only Members see the link to the tournament on Lichess. An address that
+// cannot be a Matchday's date never gets here: proxy.ts answers it with a 404.
 export default function RecapPage({ params }: PageProps<"/recaps/[date]">) {
   return (
     <main id="main">
@@ -95,7 +94,7 @@ async function RecapOf({ params }: { params: Promise<{ date: string }> }) {
         </div>
         <Image className={styles.fallen} src={queenKing} alt="" sizes="(min-width: 900px) 720px, 360px" preload />
       </header>
-      <Awards awards={recap.awards} showGames={AWARD_GAMES_ARE_PUBLIC || member} />
+      <Awards awards={recap.awards} />
       <section aria-labelledby="leaderboard" className={board.board}>
         <h2 id="leaderboard" className={ui.display}>
           Leaderboard

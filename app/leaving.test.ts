@@ -628,7 +628,7 @@ describe("after someone has left", () => {
       ["Closest call", "/profiles/cid"],
       ["Fastest checkmate", "/profiles/ben"],
     ]);
-    // Ben's mate is of someone who has left: a Member is shown neither its board nor its link, which name their account.
+    // Ben's mate is of someone who has left: nobody is shown its board or its link, which name their account.
     expect(html).not.toContain("BENMATES");
     expect(text(html)).toContain("Their opponent has since left the Club, so the Game isn't shown.");
     expect(html).toContain("https://lichess.org/CIDWINS1/white");

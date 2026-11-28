@@ -23,10 +23,9 @@ function feat({ kind, value }: RecapAward): ReactNode {
 }
 
 // A Recap's Awards, on black: what each was for, its first word in italic as a heading's is, who won it and the number
-// that won it, and, when `showGames`, the Game on Lichess's own board, unless the loser has since left the Club. Nothing
-// about a Game reaches a viewer who is not shown it: not its board, its link or its id. Nothing at all is shown when no
-// Game won anything.
-export function Awards({ awards, showGames }: { awards: RecapAward[]; showGames: boolean }) {
+// that won it, and the Game on Lichess's own board, for anyone, unless the loser has since left the Club. Nothing about
+// that Game reaches anyone: not its board, its link or its id. Nothing at all is shown when no Game won anything.
+export function Awards({ awards }: { awards: RecapAward[] }) {
   if (awards.length === 0) return null;
   return (
     <section aria-labelledby="awards" className={`${styles.awards} ${ui.black}`}>
@@ -49,7 +48,7 @@ export function Awards({ awards, showGames }: { awards: RecapAward[]; showGames:
                   <Link href={`/profiles/${award.memberId}`}>{award.name}</Link>
                 </p>
                 <p className={styles.feat}>{feat(award)}</p>
-                {showGames && !award.opponentLeft && (
+                {!award.opponentLeft && (
                   <Replay label={`of the ${inText(award)}`} board={<GameBoard award={award} />}>
                     <p className={styles.source}>
                       <ExternalLink href={awardGameUrl(award)}>Open the Game on Lichess</ExternalLink>
@@ -57,7 +56,7 @@ export function Awards({ awards, showGames }: { awards: RecapAward[]; showGames:
                   </Replay>
                 )}
                 {/* Lichess's board and page for the Game name both accounts, and someone who has left asked to be removed. */}
-                {showGames && award.opponentLeft && (
+                {award.opponentLeft && (
                   <p className={styles.noGame}>Their opponent has since left the Club, so the Game isn&apos;t shown.</p>
                 )}
               </div>

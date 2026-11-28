@@ -172,7 +172,7 @@
       "group": "public",
       "who": "Anyone; the same for everyone.",
       "purpose": "Tells someone deciding whether to sign in, or a Member, what Offboard keeps about them, who sees it, how long it is kept, their rights, how to leave, and the terms of membership.",
-      "should_be_able_to": "Learn that only their name and Company are public and that everything else is for Members, and how to leave.",
+      "should_be_able_to": "Learn what anyone sees and what only Members see, and how to leave.",
       "on_it_now": [
         "Heading 'Privacy and terms' in the display serif, 'Privacy' in italic on a line of its own; 'Last changed 26 November 2026'.",
         "The twelve section headings, one to a ruled row, each a link to its section: on a phone after the heading, each row ending in a down arrow; on a desktop in a column of their own beside the text, in view while it scrolls.",
@@ -448,13 +448,13 @@
       "route": "/recaps/[date]",
       "name": "Recap",
       "group": "public",
-      "who": "Anyone. A Member also gets 'Open this Matchday on Lichess' and, under each Award, 'Replay the Game' (Lichess's board, closed until opened). An address that cannot be a date (/recaps/abc, /recaps/2026-02-30) gets a real 404; a real Sunday with no collected Matchday gets 'No Recap for that Sunday' under a 200.",
+      "who": "Anyone. Under each Award, 'Replay the Game' (Lichess's board, closed until opened). A Member also gets 'Open this Matchday on Lichess'. An address that cannot be a date (/recaps/abc, /recaps/2026-02-30) gets a real 404; a real Sunday with no collected Matchday gets 'No Recap for that Sunday' under a 200.",
       "purpose": "The summary of one Matchday: that night's Leaderboard and its Awards. It gives the evening an ending and shows the public the Club's tone.",
-      "should_be_able_to": "See where everyone finished that night and who won each Award; a Member can replay an Award's Game.",
+      "should_be_able_to": "See where everyone finished that night and who won each Award, and replay an Award's Game.",
       "on_it_now": [
         "Heading 'Recap of Sunday, 15 November 2026' over the photograph of the queen standing above the fallen king; 'Matchday 2 of Season 3' with a link to the Season (absent for a Matchday outside every Season); for Members, 'Open this Matchday on Lichess'.",
         "'Awards', on black, with 'Any Member can win one, whatever their rating.', then up to three: 'Biggest upset' (beat someone rated N points higher), 'Closest call' (won with N seconds left), 'Fastest checkmate' (checkmated in N moves); each with the winner's name. An Award nothing qualified for is left out; with none, the section is left out.",
-        "Members: under each Award a 'Replay the Game' button that opens Lichess's board in the page, with 'Open the Game on Lichess'; for an Award won against someone who has since left, 'Their opponent has since left the Club, so the Game isn't shown.' Visitors get nothing under the Awards.",
+        "Under each Award a 'Replay the Game' button that opens Lichess's board in the page, with 'Open the Game on Lichess'; for an Award won against someone who has since left, 'Their opponent has since left the Club, so the Game isn't shown.'",
         "'Leaderboard', on the Leaderboards' table: Rank / Name / Company (with domain) / Points, in Lichess's final order, the Company under the name on a phone; or 'Nobody is on this Matchday's Leaderboard.' For anyone but a Member, the note about Profiles.",
         "Back links: All Recaps, Home."
       ],
@@ -467,7 +467,7 @@
       "leads_to": [
         "Names and Award winners → /profiles/<id>.",
         "'Season N' → /seasons/N.",
-        "Lichess tournament and Game pages (Members, new tab).",
+        "The Game's page on Lichess (new tab); the tournament on Lichess (Members, new tab).",
         "/recaps, /."
       ],
       "phone_facts": [
@@ -479,7 +479,7 @@
       ],
       "differs_from_spec": [
         "The spec's 'Least time left' Award is titled 'Closest call'.",
-        "The spec has each Award show its Game as an embedded replayable board on a public page; the board is for Members only (ADR 0002, #28) and stays closed until 'Replay the Game' is pressed.",
+        "The spec has each Award show its Game as an embedded replayable board; the board stays closed until 'Replay the Game' is pressed.",
         "The link to the tournament on Lichess is for Members only (ADR 0002).",
         "Names link to Profiles for visitors too (see /seasons)."
       ],
@@ -489,7 +489,7 @@
           "label": "Visitor, three Awards",
           "seed": "club",
           "path": "/recaps/{sunday-1}",
-          "note": "15 November 2026, 14 rows."
+          "note": "15 November 2026, 14 rows, and 'Replay the Game' under each Award."
         },
         {
           "name": "recap-member",
@@ -497,7 +497,7 @@
           "seed": "club",
           "as": "ana",
           "path": "/recaps/{sunday-1}",
-          "note": "Adds the Lichess link and three 'Replay the Game' buttons."
+          "note": "Adds the link to the tournament on Lichess."
         },
         {
           "name": "recap-member-replay-open",
@@ -547,7 +547,7 @@
           "label": "Visitor, the same Recap",
           "seed": "season-over",
           "path": "/recaps/{sunday-7}",
-          "note": "The Awards, with nothing under them."
+          "note": "The same as the Member's, without the link to the tournament."
         }
       ]
     },

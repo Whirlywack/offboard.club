@@ -11,8 +11,8 @@ import styles from "./awards.module.css";
 export function Replay({ label, board, children }: { label: string; board: ReactNode; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
   const [opened, setOpened] = useState(false);
-  // The server's <details> works before React does, and an opening then fires no toggle that React hears: a Member on
-  // a slow connection who opened it early still gets the board once React starts. The "open" they added is expected,
+  // The server's <details> works before React does, and an opening then fires no toggle that React hears: someone on a
+  // slow connection who opened it early still gets the board once React starts. The "open" they added is expected,
   // so React is told not to warn that the server did not send it.
   useEffect(() => {
     if (details.current?.open) setOpened(true);

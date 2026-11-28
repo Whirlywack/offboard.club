@@ -192,7 +192,7 @@ function played(lichessGameId: string, whiteId: string | null, blackId: string |
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").trim();
 
-// The board a Member sees on opening an Award's replay.
+// The board anyone sees on opening an Award's replay.
 const boardOf = (award: RecapAward) => renderToStaticMarkup(createElement(GameBoard, { award }));
 
 // The Awards as shown: what each is for, who won it, what they did, and the Game's address on Lichess if the Game is
@@ -247,7 +247,6 @@ describe("a Recap's Awards", () => {
         moves: g.moves,
       });
 
-    asMember();
     const html = await open(date);
     // The moves are kept, and shown to nobody yet (#105).
     for (const g of ingested.games) expect(html).not.toContain(g.moves!.slice(0, 20));
@@ -276,11 +275,11 @@ describe("a Recap's Awards", () => {
     played("MATE0001", "cora", "ana", { winner: "black", status: "mate", plies: 9, whiteRating: 1600, blackRating: 1500 });
     played("MATE0002", "ben", "cora", { status: "mate", plies: 31 });
     expect(awardsIn(await open(DATE))).toEqual([
-      { title: "Biggest upset", winner: "Ana Petraitė", feat: "Beat someone rated 250 points higher.", game: null },
+      { title: "Biggest upset", winner: "Ana Petraitė", feat: "Beat someone rated 250 points higher.", game: "https://lichess.org/UPSET001/white" },
       // 0.99 seconds left is 0.9 on the clock.
-      { title: "Closest call", winner: "Ben Kazlauskas", feat: "Won with 0.9 seconds left on the clock.", game: null },
+      { title: "Closest call", winner: "Ben Kazlauskas", feat: "Won with 0.9 seconds left on the clock.", game: "https://lichess.org/UPSET002/white" },
       // Black's mate on the ninth half-move is their fourth move.
-      { title: "Fastest checkmate", winner: "Ana Petraitė", feat: "Checkmated their opponent in 4 moves.", game: null },
+      { title: "Fastest checkmate", winner: "Ana Petraitė", feat: "Checkmated their opponent in 4 moves.", game: "https://lichess.org/MATE0001/black" },
     ]);
   });
 
@@ -335,8 +334,8 @@ describe("a Recap's Awards", () => {
     played("CORAWINS", "cora", "ana", { whiteRating: 1450, blackRating: 1500, winnerClockCentis: 4_000 });
     played("BENMATES", "ben", null, { status: "mate", plies: 21, winnerClockCentis: 9_000 });
     expect(awardsIn(await open(DATE))).toEqual([
-      { title: "Biggest upset", winner: "Cora Jonaitė", feat: "Beat someone rated 50 points higher.", game: null },
-      { title: "Closest call", winner: "Cora Jonaitė", feat: "Won with 40.0 seconds left on the clock.", game: null },
+      { title: "Biggest upset", winner: "Cora Jonaitė", feat: "Beat someone rated 50 points higher.", game: "https://lichess.org/CORAWINS/white" },
+      { title: "Closest call", winner: "Cora Jonaitė", feat: "Won with 40.0 seconds left on the clock.", game: "https://lichess.org/CORAWINS/white" },
       { title: "Fastest checkmate", winner: "Ben Kazlauskas", feat: "Checkmated their opponent in 11 moves.", game: null },
     ]);
   });
@@ -348,76 +347,82 @@ describe("a Recap's Awards", () => {
     expect(awardsIn(await open(DATE))).toBeNull();
   });
 
-  it("shows the Game on Lichess's board to signed-in Members only", async () => {
+  it("shows the Game on Lichess's board to anyone, signed in or not, and asks nothing of Lichess until it is opened", async () => {
     // Ben, the favourite, wins with Black: no upset, so this is the one Award.
     played("CLOSE001", "ana", "ben", { winner: "black", whiteRating: 1500, blackRating: 1700, plies: 57 });
-    const theGame = /CLOSE001/;
 
-    // Signed out, part-way through signing up, or with a session that cannot be read: the Award, without its Game.
-    const withoutGame = async () => {
+    const withGame = async () => {
       const html = await open(DATE);
       expect(awardsIn(html)).toEqual([
-        { title: "Closest call", winner: "Ben Kazlauskas", feat: "Won with 1:00 left on the clock.", game: null },
+        { title: "Closest call", winner: "Ben Kazlauskas", feat: "Won with 1:00 left on the clock.", game: "https://lichess.org/CLOSE001/black" },
       ]);
-      expect(html).not.toMatch(theGame);
-      expect(html).not.toContain("Replay the Game");
+      expect(html).toContain("Any Member can win one, whatever their rating.");
+      // Closed until asked for, and named for screen readers; under the board, a plain link to the Game.
+      expect(html).toMatch(/<details[^>]*><summary>.*Replay the Game<span class="visually-hidden"> of the closest call<\/span><\/summary>/);
+      expect(html).not.toMatch(/<details[^>]* open/);
+      expect(html).toMatch(/<p class="[^"]+"><a href="https:\/\/lichess.org\/CLOSE001\/black" target="_blank"/);
+      expect(html).toContain('href="https://lichess.org/CLOSE001/black" target="_blank" rel="noopener noreferrer"');
+      // Lichess's board is not in the page until it is opened, and lichess.org is only ever a link's address, so
+      // reading the Recap asks nothing of Lichess.
+      expect(html).not.toContain("<iframe");
+      expect(html.match(/lichess\.org/g)).toHaveLength(html.match(/<a href="https:\/\/lichess\.org\//g)!.length);
+      return html;
+    };
+
+    // Signed out, part-way through signing up, or with a session that cannot be read: the Game, and nothing else of
+    // Lichess's. The Game's is the one link to Lichess, and no Lichess username, rating or photo is on the page.
+    const asVisitor = async () => {
+      const html = await withGame();
+      expect([...html.matchAll(/href="(https:\/\/lichess\.org\/[^"]+)"/g)].map(([, href]) => href)).toEqual(["https://lichess.org/CLOSE001/black"]);
+      expect(html).not.toContain("Lichess-");
+      expect(html).not.toMatch(/\b1[57]00\b/);
+      expect(html.match(/<img /g)).toHaveLength(1);
       expect(html).toContain("Only signed-in Members can open Profiles.");
     };
-    await withoutGame();
+    await asVisitor();
     signedInAs({ publicDisplayConsentAt: null, houseRulesAcceptedAt: null, lichessId: null }); // before the welcome step
-    await withoutGame();
+    await asVisitor();
     signedInAs({ publicDisplayConsentAt: welcomedAt, houseRulesAcceptedAt: welcomedAt, lichessId: null }); // before connecting Lichess
-    await withoutGame();
+    await asVisitor();
     getSession.mockRejectedValue(new Error("connect ETIMEDOUT"));
-    await withoutGame();
+    await asVisitor();
 
+    // A Member gets the same, and the tournament on Lichess.
     asMember();
-    const html = await open(DATE);
+    const html = await withGame();
+    expect(html).toContain('href="https://lichess.org/swiss/PRETEND1"');
     expect(html).not.toContain("Only signed-in Members can open Profiles.");
-    // Closed until asked for, and named for screen readers; the Game has a plain link too.
-    expect(html).toMatch(/<details[^>]*><summary>.*Replay the Game<span class="visually-hidden"> of the closest call<\/span><\/summary>/);
-    expect(html).not.toMatch(/<details[^>]* open/);
-    expect(awardsIn(html)?.[0].game).toBe("https://lichess.org/CLOSE001/black");
-    expect(html).toContain("Any Member can win one, whatever their rating.");
-    // Under the board, the link alone.
-    expect(html).toMatch(/<p class="[^"]+"><a href="https:\/\/lichess.org\/CLOSE001\/black" target="_blank"/);
-    expect(html).toContain('href="https://lichess.org/CLOSE001/black" target="_blank" rel="noopener noreferrer"');
-    // Lichess's board is not in the page until it is opened, so reading the Recap asks nothing of Lichess.
-    expect(html).not.toContain("<iframe");
-    expect(html).not.toContain("lichess.org/embed");
   });
 
-  it("shows nobody the Game of an Award won against someone who has since left, as Lichess's board names their account", async () => {
+  it("shows nobody the Game of an Award won against someone who has since left, as Lichess's board names their account, and says so to anyone", async () => {
     // Ben's mate is of someone who has left since; Cora's win wins the other two.
     played("BENMATES", "ben", null, { status: "mate", plies: 21, winnerClockCentis: 9_000 });
     played("CORAWINS", "cora", "ana", { whiteRating: 1450, blackRating: 1500, winnerClockCentis: 4_000 });
 
-    // A visitor gets nothing under an Award, not even why its Game is not there.
-    let html = await open(DATE);
-    expect(html).not.toContain("Replay the Game");
-    expect(html).not.toMatch(/BENMATES|CORAWINS/);
-    expect(html).not.toContain("has since left");
+    for (const viewer of [() => getSession.mockResolvedValue(null), asMember]) {
+      viewer();
+      const html = await open(DATE);
+      expect(awardsIn(html)).toEqual([
+        { title: "Biggest upset", winner: "Cora Jonaitė", feat: "Beat someone rated 50 points higher.", game: "https://lichess.org/CORAWINS/white" },
+        { title: "Closest call", winner: "Cora Jonaitė", feat: "Won with 40.0 seconds left on the clock.", game: "https://lichess.org/CORAWINS/white" },
+        { title: "Fastest checkmate", winner: "Ben Kazlauskas", feat: "Checkmated their opponent in 11 moves.", game: null },
+      ]);
+      expect(html).toContain("Their opponent has since left the Club, so the Game isn&#x27;t shown.");
+      // Under that Award alone: the other two were won against someone still in the Club.
+      expect(html.match(/has since left/g)).toHaveLength(1);
+      expect(html).not.toContain("BENMATES");
+      expect(html).toMatch(/<details[^>]*><summary>.*Replay the Game<span class="visually-hidden"> of the biggest upset<\/span>/);
+      expect(html).not.toContain("of the fastest checkmate</span>");
+    }
 
-    asMember();
-    html = await open(DATE);
-    expect(awardsIn(html)).toEqual([
-      { title: "Biggest upset", winner: "Cora Jonaitė", feat: "Beat someone rated 50 points higher.", game: "https://lichess.org/CORAWINS/white" },
-      { title: "Closest call", winner: "Cora Jonaitė", feat: "Won with 40.0 seconds left on the clock.", game: "https://lichess.org/CORAWINS/white" },
-      { title: "Fastest checkmate", winner: "Ben Kazlauskas", feat: "Checkmated their opponent in 11 moves.", game: null },
-    ]);
-    expect(html).toContain("Their opponent has since left the Club, so the Game isn&#x27;t shown.");
-    // Under that Award alone: the other two were won against someone still in the Club.
-    expect(html.match(/has since left/g)).toHaveLength(1);
-    expect(html).not.toContain("BENMATES");
-    expect(html).toMatch(/<details[^>]*><summary>.*Replay the Game<span class="visually-hidden"> of the biggest upset<\/span>/);
-    expect(html).not.toContain("of the fastest checkmate</span>");
-
-    // With only that Award, a visitor gets both Awards and no Game.
+    // With only that Game, both its Awards say so, and there is no Game to replay.
     games.delete("CORAWINS");
     getSession.mockResolvedValue(null);
-    html = await open(DATE);
+    const html = await open(DATE);
     expect(awardsIn(html)?.map((a) => a.title)).toEqual(["Closest call", "Fastest checkmate"]);
+    expect(html.match(/has since left/g)).toHaveLength(2);
     expect(html).not.toContain("Replay the Game");
+    expect(html).not.toContain("BENMATES");
   });
 
   it("puts the Game on Lichess's own board, sandboxed, lazy, titled and sending no referrer", async () => {

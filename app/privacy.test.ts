@@ -80,7 +80,7 @@ describe("the privacy and terms page", () => {
   it("says what is public and what only signed-in Members see", () => {
     const shown = section(privacyPage(), "public");
     expect(shown).toContain(
-      "<strong>Anyone:</strong> your name and Company, with your place, points, Season score, Matchdays played and Awards, on Leaderboards, in Recaps and as Season champion.",
+      "<strong>Anyone:</strong> your name and Company, with your place, points, Season score, Matchdays played and Awards, on Leaderboards, in Recaps and as Season champion. An Award&#x27;s Game opens on Lichess&#x27;s board, which shows both players&#x27; Lichess usernames.",
     );
     expect(shown).toContain("<strong>Signed-in Members:</strong> also your photo, Profile, Lichess username, blitz rating and Games");
     expect(shown).toContain("<strong>Only the Organiser,</strong> who can read everything the site keeps: your email address");

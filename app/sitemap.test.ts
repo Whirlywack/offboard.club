@@ -46,7 +46,6 @@ describe("the sitemap", () => {
         "/recaps/2026-12-06",
         "/all-time",
         "/privacy",
-        "/left",
       ].map((path) => ({ url: `https://offboard.test${path}` })),
     );
   });
